@@ -16,19 +16,26 @@ LINE = (
 )
 
 
+def validate_line(line: str) -> str:
+    """Gate: /output/entry.txt must be UTF-8 text of 1 to 200 characters,
+    not only white space, a single line with no trailing newline."""
+    assert line.strip(), "line must not be only white space"
+    assert "\n" not in line, "line must be a single line"
+    assert 1 <= len(line) <= 200, f"line is {len(line)} chars, gate is 1-200"
+    return line
+
+
 def main() -> None:
-    # Gate: /output/entry.txt must be UTF-8 text of 1 to 200 characters,
-    # not only white space, a single line with no trailing newline.
-    assert LINE.strip(), "line must not be only white space"
-    assert "\n" not in LINE, "line must be a single line"
-    assert 1 <= len(LINE) <= 200, f"line is {len(LINE)} chars, gate is 1-200"
+    validate_line(LINE)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(LINE)
     # Read-back assertion: the written file must round-trip exactly.
     with open("/output/entry.txt", "r", encoding="utf-8") as f:
-        assert f.read() == LINE, "read-back mismatch"
-    assert 1 <= len(LINE) <= 200
+        written = f.read()
+    assert written == LINE, "read-back mismatch"
+    validate_line(written)
+    print(f"entry written: {len(LINE)} chars (gate 1-200)")
 
 
 if __name__ == "__main__":
